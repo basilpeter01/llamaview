@@ -1,7 +1,6 @@
 const modelSelect = document.getElementById("modelSelect");
 const refreshBtn = document.getElementById("refreshBtn");
 const enableThink = document.getElementById("enableThink");
-const showThink = document.getElementById("showThink");
 const clearBtn = document.getElementById("clearBtn");
 const statusEl = document.getElementById("status");
 const chat = document.getElementById("chat");
@@ -11,10 +10,6 @@ const sendBtn = document.getElementById("sendBtn");
 
 let history = [];
 let controller = null;
-
-showThink.addEventListener("change", () => {
-  document.body.classList.toggle("hide-thinking", !showThink.checked);
-});
 
 function escapeHtml(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

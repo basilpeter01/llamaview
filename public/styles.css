@@ -182,10 +182,6 @@ details.think-box pre {
   color: var(--muted);
 }
 
-body.hide-thinking details.think-box {
-  display: none;
-}
-
 footer {
   border-top: 1px solid var(--border);
   background: var(--surface);
