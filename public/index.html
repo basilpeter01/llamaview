@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>llamaview</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+
+<body>
+  <header>
+    <select id="modelSelect" title="Select installed model"></select>
+    <button class="btn-sm" id="refreshBtn" type="button">Refresh</button>
+    <label class="toggle" title="Send think: true/false to Ollama API">
+      <input type="checkbox" id="enableThink" checked />
+      <span>Enable Thinking</span>
+    </label>
+    <label class="toggle" title="Toggle visibility of thinking blocks">
+      <input type="checkbox" id="showThink" checked />
+      <span>Show Thinking</span>
+    </label>
+    <span class="spacer"></span>
+    <span class="status" id="status"></span>
+    <button class="btn-sm" id="clearBtn" type="button">Clear</button>
+  </header>
+
+  <main id="chat"></main>
+
+  <footer>
+    <form id="form">
+      <textarea id="prompt" placeholder="Type here... (Enter to send, Shift+Enter for newline)" autofocus></textarea>
+      <button id="sendBtn" type="submit">Send</button>
+    </form>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+
+</html>
