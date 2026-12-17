@@ -28,10 +28,23 @@ const STATIC_FILES = {
   "/app.js": { file: "app.js", type: "application/javascript; charset=utf-8" },
 };
 
+function timestamp() {
+  return new Date().toTimeString().slice(0, 8);
+}
+
+function log(msg) {
+  console.log(`[${timestamp()}] ${msg}`);
+}
+
+function logErr(msg) {
+  console.error(`[${timestamp()}] ERROR: ${msg}`);
+}
+
 function serveStatic(res, entry) {
   const filePath = path.join(PUBLIC_DIR, entry.file);
   fs.readFile(filePath, (err, data) => {
     if (err) {
+      logErr(`Failed to read ${entry.file}: ${err.message}`);
       res.writeHead(500);
       return res.end("Failed to load asset");
     }
@@ -41,6 +54,7 @@ function serveStatic(res, entry) {
 }
 
 function proxyRequest(req, res, targetPath) {
+  const start = Date.now();
   const upstream = http.request(
     {
       hostname: ollamaUrl.hostname,
@@ -50,15 +64,22 @@ function proxyRequest(req, res, targetPath) {
       headers: { "Content-Type": "application/json" },
     },
     (upRes) => {
-      res.writeHead(upRes.statusCode || 502, {
+      const status = upRes.statusCode || 502;
+      res.writeHead(status, {
         "Content-Type": upRes.headers["content-type"] || "application/json",
       });
       upRes.pipe(res);
+      upRes.on("end", () => {
+        log(`${req.method} ${targetPath} -> ${status} (${Date.now() - start}ms)`);
+      });
     }
   );
   upstream.on("error", (err) => {
-    res.writeHead(502, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ error: err.message }));
+    logErr(`${req.method} ${targetPath} -> ${err.code || err.message} (is Ollama running?)`);
+    if (!res.headersSent) {
+      res.writeHead(502, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ error: err.message }));
+    }
   });
   req.pipe(upstream);
 }
@@ -73,21 +94,33 @@ const server = http.createServer((req, res) => {
   if (req.method === "POST" && req.url === "/api/chat") {
     return proxyRequest(req, res, "/api/chat");
   }
+  log(`404 ${req.method} ${req.url}`);
   res.writeHead(404);
   res.end("Not found");
 });
 
+server.on("error", (err) => {
+  if (err.code === "EADDRINUSE") {
+    logErr(`Port ${PORT} is already in use. Try: llamaview -p ${PORT + 1}`);
+  } else {
+    logErr(`Server error: ${err.message}`);
+  }
+  process.exit(1);
+});
+
 server.listen(PORT, "127.0.0.1", () => {
   const url = `http://127.0.0.1:${PORT}`;
-  console.log(`llamaview running at ${url}`);
-  console.log(`Proxying to ${OLLAMA_HOST}`);
+  log(`llamaview running on ${url}`);
+  log(`Proxying to ${OLLAMA_HOST}`);
   if (process.argv.includes("--open")) {
     const cmd =
       process.platform === "win32"
         ? `start "" "${url}"`
         : process.platform === "darwin"
-        ? `open "${url}"`
-        : `xdg-open "${url}"`;
-    exec(cmd);
+          ? `open "${url}"`
+          : `xdg-open "${url}"`;
+    exec(cmd, (err) => {
+      if (err) logErr(`Failed to open browser: ${err.message}`);
+    });
   }
 });
