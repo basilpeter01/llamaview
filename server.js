@@ -4,7 +4,20 @@ const fs = require("fs");
 const path = require("path");
 const { exec } = require("child_process");
 
-const PORT = Number(process.env.PORT) || 3456;
+function getPortArg() {
+  const args = process.argv.slice(2);
+  for (let i = 0; i < args.length; i++) {
+    if ((args[i] === "--port" || args[i] === "-p") && args[i + 1]) {
+      return Number(args[i + 1]);
+    }
+    if (args[i].startsWith("--port=")) {
+      return Number(args[i].slice(7));
+    }
+  }
+  return NaN;
+}
+
+const PORT = getPortArg() || Number(process.env.PORT) || 3456;
 const OLLAMA_HOST = process.env.OLLAMA_HOST || "http://127.0.0.1:11434";
 const ollamaUrl = new URL(OLLAMA_HOST);
 const PUBLIC_DIR = path.join(__dirname, "public");
