@@ -114,6 +114,7 @@ form.addEventListener("submit", async (e) => {
   let thinkText = "";
   let answerText = "";
   let rawBuffer = "";
+  let sawEndThink = false;
 
   try {
     const res = await fetch("/api/chat", {
@@ -157,25 +158,39 @@ form.addEventListener("submit", async (e) => {
           rawBuffer += msg.content;
           const m = rawBuffer.match(/^(?:<think>)?([\s\S]*?)<\/think>([\s\S]*)$/);
           if (m) {
+            sawEndThink = true;
             thinkText = m[1].trim();
             answerText = m[2].trimStart();
             if (thinkText && enableThink.checked) {
               thinkBox.style.display = "";
               thinkPre.textContent = thinkText;
+            } else {
+              thinkBox.style.display = "none";
             }
-          } else if (rawBuffer.trimStart().startsWith("<think>") && !rawBuffer.includes("</think>")) {
-            if (enableThink.checked) {
+            contentDiv.innerHTML = renderMD(answerText);
+          } else if (enableThink.checked) {
+            if (rawBuffer.trimStart().startsWith("<think>")) {
               thinkBox.style.display = "";
               thinkBox.open = true;
               thinkPre.textContent = rawBuffer.trimStart().slice(7);
+            } else {
+              answerText = rawBuffer;
+              contentDiv.innerHTML = renderMD(answerText);
             }
           } else {
-            answerText = rawBuffer;
+            // While thinking is disabled, keep unclosed pre-</think> output in the muted think box
+            thinkBox.style.display = "";
+            thinkBox.open = true;
+            thinkPre.textContent = rawBuffer.trimStart().replace(/^<think>/, "");
           }
-          contentDiv.innerHTML = renderMD(answerText);
         }
         chat.scrollTop = chat.scrollHeight;
       }
+    }
+    if (!enableThink.checked && !sawEndThink && rawBuffer) {
+      thinkBox.style.display = "none";
+      answerText = rawBuffer;
+      contentDiv.innerHTML = renderMD(answerText);
     }
     history.push({ role: "assistant", content: answerText });
   } catch (err) {
