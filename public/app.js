@@ -146,25 +146,29 @@ form.addEventListener("submit", async (e) => {
         const data = JSON.parse(line);
         const msg = data.message || {};
 
-        if (msg.thinking) {
+        if (msg.thinking && enableThink.checked) {
           thinkText += msg.thinking;
           thinkBox.style.display = "";
           thinkBox.open = true;
           thinkPre.textContent = thinkText;
         }
         if (msg.content) {
-          // Fallback for models that emit inline <think>...</think> tags
+          // Fallback for models that emit inline <think>...</think> or a standalone </think> tag
           rawBuffer += msg.content;
-          const m = rawBuffer.match(/^<think>([\s\S]*?)<\/think>([\s\S]*)$/);
+          const m = rawBuffer.match(/^(?:<think>)?([\s\S]*?)<\/think>([\s\S]*)$/);
           if (m) {
             thinkText = m[1].trim();
             answerText = m[2].trimStart();
-            thinkBox.style.display = "";
-            thinkPre.textContent = thinkText;
-          } else if (rawBuffer.startsWith("<think>") && !rawBuffer.includes("</think>")) {
-            thinkBox.style.display = "";
-            thinkBox.open = true;
-            thinkPre.textContent = rawBuffer.slice(7);
+            if (thinkText && enableThink.checked) {
+              thinkBox.style.display = "";
+              thinkPre.textContent = thinkText;
+            }
+          } else if (rawBuffer.trimStart().startsWith("<think>") && !rawBuffer.includes("</think>")) {
+            if (enableThink.checked) {
+              thinkBox.style.display = "";
+              thinkBox.open = true;
+              thinkPre.textContent = rawBuffer.trimStart().slice(7);
+            }
           } else {
             answerText = rawBuffer;
           }
