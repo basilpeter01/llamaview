@@ -1,6 +1,6 @@
 # LlamaView
 
-A lightweight web interface for chatting with Ollama and locally installed models.
+A lightweight web UI for Ollama and locally installed models.
 
 ## Project Overview
 
@@ -78,5 +78,5 @@ OLLAMA_HOST=http://192.168.1.10:11434 llamaview -p 4000 --open
 
 ## License
 
-MIT License. Built for local experimentation with the Ollama REST API.
+MIT License.
 
