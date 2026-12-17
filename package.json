@@ -1,0 +1,13 @@
+{
+  "name": "llamaview",
+  "version": "1.0.0",
+  "description": "Minimal web UI for local Ollama models",
+  "main": "server.js",
+  "bin": {
+    "llamaview": "./server.js"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}
+
